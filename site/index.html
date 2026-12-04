@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost: tu Mac sigue trabajando, la pantalla no</title>
+  <meta name="description" content="App gratuita y de código abierto para la barra de menú de macOS: mantiene el Mac despierto y apaga la pantalla al instante con un atajo. Sin red, sin telemetría, sin permisos especiales.">
+  <meta property="og:title" content="Ghost: tu Mac sigue trabajando, la pantalla no">
+  <meta property="og:description" content="Mantén el Mac despierto (descargas, compilaciones, backups, agentes de IA) y apaga la pantalla al instante con ⇧⌘G.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://josseed.github.io/ghost/assets/og.png">
+  <meta name="theme-color" content="#07080b">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-256.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Ghost, inicio">
+        <img src="assets/icon.svg" alt="" width="24" height="24">
+        <span>Ghost</span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#modos">Modos</a>
+        <a href="#terminal">Terminal</a>
+        <a href="#privacidad">Privacidad</a>
+        <a href="#instalar">Instalar</a>
+      </nav>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/josseed/ghost">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <img class="hero-icon" src="assets/icon-256.png" alt="" width="96" height="96">
+          <h1>Tu Mac sigue trabajando.<br><em>La pantalla, no.</em></h1>
+          <p class="lede">Ghost es una app mínima para la barra de menú que mantiene el Mac despierto
+            mientras descarga, compila, respalda o deja trabajar a un agente de IA, y apaga la pantalla
+            al instante con <kbd>⇧</kbd><kbd>⌘</kbd><kbd>G</kbd>.</p>
+          <div class="cta">
+            <div class="dl" data-download>
+              <a class="btn btn-primary" data-download-main href="https://github.com/josseed/ghost/releases/latest">
+                <svg viewBox="0 0 17 20" width="15" height="18" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.2ZM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5Z"/></svg>
+                Descargar para Mac
+              </a>
+              <p class="dl-meta" data-download-meta>Apple Silicon e Intel · macOS 14 o posterior</p>
+            </div>
+          </div>
+          <p class="fine">Gratis y de código abierto (MIT) · sin cuenta · sin red · firmada y notarizada por Apple</p>
+        </div>
+
+        <figure class="demo" aria-label="Demostración: la pantalla del Mac se apaga mientras una descarga sigue avanzando">
+          <div class="mac">
+            <div class="screen" data-screen>
+              <div class="menubar">
+                <span class="mb-apple"></span><span>Finder</span><span>Archivo</span><span>Edición</span>
+                <span class="mb-right">
+                  <svg class="mb-ghost" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5C5 8.4 8.1 5 12 5s7 3.4 7 7.5V19a1.7 1.2 0 0 1-3.3 0 1.7 1.2 0 0 1-3.4 0 1.7 1.2 0 0 1-3.4 0 1.7 1.2 0 0 1-2.9 0Z" fill="currentColor"/><g data-eyes><circle cx="9.6" cy="12" r="1.1"/><circle cx="14.4" cy="12" r="1.1"/></g></svg>
+                  <span data-clock>10:42</span>
+                </span>
+              </div>
+              <div class="window">
+                <p class="win-title">Descargando <code>ubuntu-24.04.iso</code></p>
+                <div class="bar"><span data-bar></span></div>
+                <p class="win-meta"><span data-pct>12 %</span> · 48 MB/s</p>
+              </div>
+              <div class="curtain" data-curtain></div>
+            </div>
+            <div class="mac-base"></div>
+          </div>
+          <figcaption>
+            <button class="try" type="button" data-try><kbd>⇧</kbd><kbd>⌘</kbd><kbd>G</kbd> <span data-try-label>Probar el Modo Ghost</span></button>
+            <span class="status" data-status>Mac despierto · pantalla encendida</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="para-que">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Para todo lo que corre mientras no miras</h2>
+          <p>Como Caffeine o Amphetamine, con un extra: el sistema sigue despierto, pero la pantalla se
+            apaga. Ahorras energía y cuidas los paneles OLED y Mini-LED.</p>
+        </div>
+        <ul class="chips">
+          <li>Descargas grandes</li><li>Compilaciones</li><li>Backups</li><li>Servidores locales</li>
+          <li>Renders</li><li>Agentes de IA trabajando</li><li>Sincronizaciones</li><li>Escritorio remoto</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="modos">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Cuatro modos, un fantasma</h2>
+          <p>El icono de la barra de menú te dice en qué estado está tu Mac de un vistazo.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Mantener despierto</h3>
+            <p>El Mac no se duerme por inactividad. La pantalla sigue apagándose según tus ajustes.
+              Temporizador de 15 min a sin límite.</p>
+          </article>
+          <article class="card card-accent">
+            <h3>Modo Ghost</h3>
+            <p>Despierto y con la pantalla apagada al instante con <kbd>⇧</kbd><kbd>⌘</kbd><kbd>G</kbd>.
+              Vuelve a pulsarlo y la pantalla se enciende. La tecla nunca llega a otra app.</p>
+          </article>
+          <article class="card">
+            <h3>Modo Sonámbulo</h3>
+            <p>Despierto y con la pantalla siempre encendida, para leer, presentar o mirar un panel
+              sin tocar nada.</p>
+          </article>
+          <article class="card">
+            <h3>Tapa cerrada</h3>
+            <p>Sigue trabajando con la tapa cerrada, para usarlo en remoto. Se apaga solo con batería
+              baja o al terminar el temporizador.</p>
+          </article>
+        </div>
+        <div class="cards cards-small">
+          <article class="card">
+            <h3>Activadores automáticos</h3>
+            <p>Despierto mientras Docker, Xcode u otra app esté abierta, o mientras la CPU o la red
+              superen un umbral.</p>
+          </article>
+          <article class="card">
+            <h3>Protección de batería</h3>
+            <p>Si el MacBook está desenchufado y la batería baja del 20 %, Ghost se desactiva y el Mac
+              vuelve a dormir con normalidad.</p>
+          </article>
+          <article class="card">
+            <h3>Cortina negra</h3>
+            <p>Cubre las pantallas con negro puro: ideal con Compartir Pantalla o monitores que no
+              obedecen al apagado.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="terminal">
+      <div class="wrap split">
+        <div>
+          <h2>También desde la terminal</h2>
+          <p>El comando <code>ghost</code> y el esquema <code>ghost://</code> te permiten usarlo desde
+            scripts, Atajos, Raycast, Alfred o Stream Deck.</p>
+          <p class="muted">Las duraciones van de 1 minuto a 30 días. <code>ghost status --json</code>
+            devuelve el estado para tus scripts.</p>
+        </div>
+        <pre class="term" aria-label="Ejemplos del comando ghost"><code><span class="c"># despierto durante 2 horas y pantalla apagada</span>
+<span class="p">$</span> ghost on 2h &amp;&amp; ghost sleep
+
+<span class="c"># enciende la pantalla</span>
+<span class="p">$</span> ghost wake
+
+<span class="c"># seguir con la tapa cerrada</span>
+<span class="p">$</span> ghost lid on
+
+<span class="c"># desde Atajos o cualquier app</span>
+<span class="p">$</span> open ghost://on?hours=2</code></pre>
+      </div>
+    </section>
+
+    <section class="section" id="privacidad">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Tranquilo como un fantasma</h2>
+          <p>Ghost es 100 % nativo (Swift, SwiftUI, AppKit e IOKit) y no tiene dependencias.</p>
+        </div>
+        <ul class="facts">
+          <li><strong>Sin red.</strong> No abre conexiones, no tiene telemetría ni actualizaciones automáticas.</li>
+          <li><strong>Sin permisos especiales.</strong> No pide Accesibilidad, Grabación de pantalla ni Monitorización de entrada.</li>
+          <li><strong>Reversible.</strong> Usa aserciones de energía de macOS: si Ghost se cierra, el Mac vuelve a dormir con normalidad.</li>
+          <li><strong>Verificable.</strong> El código es abierto, y cada versión está firmada por Kutamma SpA y notarizada por Apple.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="instalar">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Instalar</h2>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>1 · Descarga</h3>
+            <p>Abre el <code>.dmg</code> y arrastra Ghost a Aplicaciones. Busca el fantasma en la barra
+              de menú.</p>
+            <p><a href="https://github.com/josseed/ghost/releases/latest">Última versión →</a></p>
+          </article>
+          <article class="card">
+            <h3>2 · Con Claude Code</h3>
+            <p>Pega esto en Claude Code y compilará e instalará Ghost en tu Mac:</p>
+            <button class="install" type="button" data-copy="Instálame Ghost desde github.com/josseed/ghost">
+              Instálame Ghost desde github.com/josseed/ghost <span class="copy-label">Copiar</span>
+            </button>
+          </article>
+          <article class="card">
+            <h3>3 · Desde el código</h3>
+            <p>Solo necesitas las Command Line Tools de Apple:</p>
+            <button class="install" type="button" data-copy="git clone https://github.com/josseed/ghost.git &amp;&amp; cd ghost &amp;&amp; ./install.sh">
+              <span class="prompt">$</span> git clone … &amp;&amp; ./install.sh <span class="copy-label">Copiar</span>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>Ghost es de código abierto bajo licencia MIT. Creado por
+        <a href="https://github.com/MagdaIG">@MagdaIG</a> y
+        <a href="https://github.com/josseed">@josseed</a>.</p>
+      <p><a href="https://github.com/josseed/ghost">Código</a> ·
+        <a href="https://github.com/josseed/ghost/issues">Reportar un problema</a> ·
+        <a href="https://github.com/josseed/ghost/blob/main/SECURITY.md">Seguridad</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
