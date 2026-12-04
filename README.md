@@ -247,10 +247,14 @@ swift build               # compila (debug)
 
 Estructura, reglas y solución de problemas en [CLAUDE.md](CLAUDE.md).
 
-Para contribuir, mira [CONTRIBUTING.md](CONTRIBUTING.md). Cómo se publica una versión
-firmada: [docs/releasing.md](docs/releasing.md).
+Cómo se publica una versión firmada: [docs/releasing.md](docs/releasing.md).
+
+## Contribuir
+
+Ghost es de código abierto y cualquiera puede mejorarlo: reporta un problema, propone una
+idea en los [issues](https://github.com/josseed/ghost/issues) o abre un pull request.
+Empieza por [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE). Creado por [@MagdaIG](https://github.com/MagdaIG) y
-[@josseed](https://github.com/josseed).
+MIT — ver [LICENSE](LICENSE).
