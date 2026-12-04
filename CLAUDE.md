@@ -13,7 +13,7 @@ y no les pidas que abran Xcode ni editen archivos.
 
 ## Si el usuario pide "instálame esto" / "instala Ghost"
 
-"Ghost" aquí es **esta app de macOS** (github.com/MagdaIG/ghost), no la plataforma de
+"Ghost" aquí es **esta app de macOS** (github.com/josseed/ghost), no la plataforma de
 blogs Ghost ni `ghost-cli` de npm. No uses npm ni Homebrew para instalarla.
 
 Sigue estos pasos en orden. `install.sh` es idempotente y **no interactivo**: nunca pide
@@ -25,7 +25,7 @@ contraseña ni se queda esperando entrada, así que puedes ejecutarlo directamen
    ```bash
    ./install.sh
    ```
-   (Si el repo no está clonado: `git clone https://github.com/MagdaIG/ghost.git ~/ghost && cd ~/ghost && ./install.sh`.)
+   (Si el repo no está clonado: `git clone https://github.com/josseed/ghost.git ~/ghost && cd ~/ghost && ./install.sh`.)
    La primera compilación tarda 1–2 minutos; usa un timeout de al menos 10 minutos.
 3. **Verifica:**
    ```bash
@@ -121,7 +121,9 @@ No hay suite de tests: verifica con `swift build` y con el ciclo real
 ### Reglas del proyecto
 
 - **Solo frameworks de Apple.** No añadas dependencias SwiftPM.
-- **Sin App Sandbox** y firma **ad-hoc** (`codesign --sign -`). No añadas entitlements.
+- **Sin App Sandbox** y sin entitlements. `install.sh` firma **ad-hoc** (`codesign --sign -`);
+  los releases (`scripts/build-release.sh`) firman con Developer ID + hardened runtime.
+  Bundle ID: `com.kutamma.ghost` (antes `dev.ghost.Ghost`; la app migra esos ajustes).
 - **No uses CGEventTap ni APIs que requieran permisos TCC** (Accesibilidad / Monitorización
   de entrada): con firma ad-hoc el permiso se invalida en cada recompilación.
 - **`PreventUserIdleDisplaySleep` solo en Modo Sonámbulo** (opción explícita) y nunca durante el Modo Ghost: `reconcile()` la suelta mientras `ghostModeActive` para que la pantalla se pueda apagar. Fuera de ese modo, nunca la crees.

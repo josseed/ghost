@@ -4,7 +4,7 @@ import Combine
 import ServiceManagement
 import SwiftUI
 
-// MARK: - Modelo de ajustes (UserDefaults: dev.ghost.Ghost)
+// MARK: - Modelo de ajustes (UserDefaults: com.kutamma.ghost)
 
 @MainActor
 final class GhostSettings: ObservableObject {

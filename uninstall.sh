@@ -14,7 +14,8 @@
 set -euo pipefail
 
 APP_NAME="Ghost"
-BUNDLE_ID="dev.ghost.Ghost"
+BUNDLE_ID="com.kutamma.ghost"
+LEGACY_BUNDLE_ID="dev.ghost.Ghost"
 PROC_PATTERN="$APP_NAME.app/Contents/MacOS/$APP_NAME"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 PATH_MARKER_BEGIN="# >>> ghost cli >>>"
@@ -105,8 +106,10 @@ done
 rm -rf "$HOME/Library/Application Support/Ghost"
 ok "Eliminado el archivo de estado"
 if [ "$PURGE" -eq 1 ]; then
-  defaults delete "$BUNDLE_ID" >/dev/null 2>&1 || true
-  rm -f "$HOME/Library/Preferences/$BUNDLE_ID.plist"
+  for id in "$BUNDLE_ID" "$LEGACY_BUNDLE_ID"; do
+    defaults delete "$id" >/dev/null 2>&1 || true
+    rm -f "$HOME/Library/Preferences/$id.plist"
+  done
   ok "Preferencias eliminadas"
 fi
 

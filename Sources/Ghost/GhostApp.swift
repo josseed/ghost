@@ -10,6 +10,7 @@ import SwiftUI
 enum GhostApp {
     @MainActor
     static func main() {
+        migrateLegacyDefaults()
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -17,6 +18,19 @@ enum GhostApp {
         withExtendedLifetime(delegate) {
             app.run()
         }
+    }
+
+    /// El bundle ID antes era `dev.ghost.Ghost`: copia esos ajustes una sola vez.
+    private static func migrateLegacyDefaults() {
+        let defaults = UserDefaults.standard
+        let doneKey = "migratedLegacyDefaults"
+        guard !defaults.bool(forKey: doneKey) else { return }
+        if let legacy = defaults.persistentDomain(forName: "dev.ghost.Ghost") {
+            for (key, value) in legacy where defaults.object(forKey: key) == nil {
+                defaults.set(value, forKey: key)
+            }
+        }
+        defaults.set(true, forKey: doneKey)
     }
 }
 

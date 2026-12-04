@@ -19,10 +19,14 @@
 - **Energía reversible:** crea una aserción `PreventUserIdleSystemSleep` (y, solo en Modo
   Sonámbulo, `PreventUserIdleDisplaySleep`), que macOS libera automáticamente si Ghost se
   cierra o falla.
-- **Datos locales:** preferencias en `~/Library/Preferences/dev.ghost.Ghost.plist` y un
+- **Datos locales:** preferencias en `~/Library/Preferences/com.kutamma.ghost.plist` y un
   archivo de estado en `~/Library/Application Support/Ghost/status` (lo lee el comando `ghost`).
 
 ## Instalación
+
+El `.dmg` de cada release está firmado con el Developer ID de Kutamma SpA (equipo
+`JFZAS6L24A`), notarizado por Apple y acompañado de su SHA-256 y una attestation de
+procedencia de GitHub (`gh attestation verify Ghost-X.Y.Z.dmg --repo josseed/ghost`).
 
 `install.sh` compila desde el código fuente con las herramientas de Apple y firma la app
 de forma **ad-hoc** (local, sin cuenta de desarrollador). No descarga binarios ni scripts
@@ -32,5 +36,5 @@ ejecutarlo si lo deseas: es corto y está comentado.
 ## Reportar una vulnerabilidad
 
 Abre un aviso privado en
-[GitHub Security Advisories](https://github.com/MagdaIG/ghost/security/advisories/new)
+[GitHub Security Advisories](https://github.com/josseed/ghost/security/advisories/new)
 en lugar de un issue público.
