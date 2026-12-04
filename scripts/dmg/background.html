@@ -26,6 +26,13 @@
   h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.015em; }
   header p { margin: 7px 0 0; font-size: 13px; color: rgba(232, 235, 248, .62); }
   svg { position: absolute; left: 0; top: 0; }
+  /* Finder siempre dibuja los nombres en negro sobre un fondo con imagen: placa clara detrás. */
+  .plate {
+    position: absolute; top: calc(var(--icons-y) + 66px); height: 24px; margin-left: calc(var(--pw) / -2);
+    width: var(--pw); border-radius: 12px;
+    background: rgba(236, 239, 250, .9);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .25) inset;
+  }
 </style>
 </head>
 <body>
@@ -39,6 +46,8 @@
     <h1>Arrastra Ghost a Aplicaciones</h1>
     <p>y búscalo en la barra de menú</p>
   </header>
+  <div class="plate" style="left: var(--app-x); --pw: 84px"></div>
+  <div class="plate" style="left: var(--apps-x); --pw: 124px"></div>
   <svg width="640" height="400" viewBox="0 0 640 400" aria-hidden="true">
     <!-- Estela de la app a Aplicaciones -->
     <path d="M 245 200 C 290 150, 350 150, 398 192" fill="none" stroke="rgba(185,195,255,.55)"
