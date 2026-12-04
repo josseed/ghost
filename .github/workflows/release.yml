@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   macos-app:
-    runs-on: macos-26
+    runs-on: macos-15
+    timeout-minutes: 45
     environment: macos-release
     permissions:
       contents: write
