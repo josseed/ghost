@@ -137,8 +137,12 @@ ok "Binario: $BIN_DIR/$APP_NAME"
 # ---------------------------------------------------------------------------
 step "Empaquetando $APP_NAME.app"
 rm -rf "$STAGED_APP"
-mkdir -p "$STAGED_APP/Contents/MacOS" "$STAGED_APP/Contents/Resources"
+mkdir -p "$STAGED_APP/Contents/MacOS" "$STAGED_APP/Contents/Resources" "$STAGED_APP/Contents/Frameworks"
 cp "$BIN_DIR/$APP_NAME" "$STAGED_APP/Contents/MacOS/$APP_NAME"
+# Sparkle: el binario lo enlaza, pero esta compilación no tiene clave pública y no actualiza.
+[ -d "$BIN_DIR/Sparkle.framework" ] || die 13 "No se encontró Sparkle.framework en $BIN_DIR"
+ditto "$BIN_DIR/Sparkle.framework" "$STAGED_APP/Contents/Frameworks/Sparkle.framework"
+rm -rf "$STAGED_APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$STAGED_APP/Contents/Frameworks/Sparkle.framework/XPCServices"
 chmod 755 "$STAGED_APP/Contents/MacOS/$APP_NAME"
 cp "$ROOT/Sources/Ghost/Resources/Info.plist" "$STAGED_APP/Contents/Info.plist"
 printf 'APPL????' > "$STAGED_APP/Contents/PkgInfo"
