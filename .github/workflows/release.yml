@@ -1,6 +1,7 @@
 name: release
 # Al subir una etiqueta vX.Y.Z: Ghost.app universal firmada con el Developer ID de Kutamma,
-# notarizada y grapada, en un .dmg adjunto al release junto con su .sha256 y su attestation.
+# notarizada y grapada, en un .dmg adjunto al release junto con su .sha256, su attestation y el
+# appcast.xml firmado de Sparkle (actualizaciones dentro de la app).
 # Corre en el environment `macos-release` (con revisor obligatorio), el único con los secrets
 # de Apple. Configuración: docs/releasing.md.
 on:
@@ -52,6 +53,25 @@ jobs:
           trap 'rm -f "$APPLE_API_KEY_PATH"' EXIT
           (umask 077 && printf '%s' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY_PATH")
           scripts/build-release.sh "${TAG#v}"
+      # Sparkle: la firma EdDSA del DMG va al appcast, y el feed también se firma (la app exige
+      # ambas, además de la firma de Apple de la app nueva). Clave: docs/releasing.md.
+      - name: Firmar la actualización y escribir el appcast
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          key="$RUNNER_TEMP/sparkle.key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$key")
+          test -s "$key" || { echo "Falta SPARKLE_ED_PRIVATE_KEY"; exit 1; }
+          su=.build/artifacts/sparkle/Sparkle/bin/sign_update
+          dmg="$(ls dist/Ghost-*.dmg)"
+          out="$("$su" --ed-key-file "$key" "$dmg")"
+          sig="$(sed -E 's/.*edSignature="([^"]+)".*/\1/' <<<"$out")"
+          len="$(sed -E 's/.*length="([0-9]+)".*/\1/' <<<"$out")"
+          node scripts/appcast.mjs "$dmg" "$sig" "$len"
+          "$su" --ed-key-file "$key" dist/appcast.xml
+          "$su" --ed-key-file "$key" --verify dist/appcast.xml
+          "$su" --ed-key-file "$key" --verify "$dmg" "$sig"
       - name: Attestation de procedencia del DMG
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -68,7 +88,7 @@ jobs:
           cp "$BUNDLE" "$dmg.sigstore.json"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Ghost ${TAG#v}" --generate-notes --verify-tag
-          gh release upload "$TAG" "$dmg" "$dmg.sha256" "$dmg.sigstore.json" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "$dmg" "$dmg.sha256" "$dmg.sigstore.json" appcast.xml --repo "$GITHUB_REPOSITORY" --clobber
       - name: Borrar el llavero temporal
         if: always()
         run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

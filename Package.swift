@@ -2,7 +2,7 @@
 //
 // Ghost se compila solo con las Command Line Tools de Xcode:
 //   swift build -c release
-// El bundle Ghost.app lo arma ./install.sh (Info.plist, icono, CLI y firma ad-hoc).
+// El bundle Ghost.app lo arma ./install.sh (Info.plist, icono, CLI, Sparkle y firma ad-hoc).
 
 import PackageDescription
 
@@ -14,13 +14,20 @@ let package = Package(
     products: [
         .executable(name: "Ghost", targets: ["Ghost"])
     ],
+    dependencies: [
+        // Actualizaciones dentro de la app. Versión exacta; Package.resolved fija la revisión.
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1")
+    ],
     targets: [
         .executableTarget(
             name: "Ghost",
+            dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Ghost",
             // SwiftPM no admite Info.plist como recurso: install.sh lo copia a Ghost.app/Contents.
             exclude: ["Resources/Info.plist"],
             linkerSettings: [
+                // Sparkle.framework vive en Ghost.app/Contents/Frameworks.
+                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"]),
                 .linkedFramework("AppKit"),
                 .linkedFramework("Carbon"),
                 .linkedFramework("IOKit"),

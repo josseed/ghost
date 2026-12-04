@@ -150,6 +150,7 @@ enum GhostIcon {
 struct GhostMenuBarView: View {
     @ObservedObject var controller: GhostController
     @ObservedObject var settings: GhostSettings
+    @ObservedObject var updates: GhostUpdates
     let openSettings: () -> Void
     let quit: () -> Void
 
@@ -168,6 +169,9 @@ struct GhostMenuBarView: View {
             }
             if let notice = controller.notice {
                 noticeView(notice)
+            }
+            if let version = updates.pending {
+                updateNotice(version)
             }
             statsRow
             Divider().opacity(0.4)
@@ -420,6 +424,27 @@ struct GhostMenuBarView: View {
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.orange.opacity(0.12)))
     }
 
+    /// Aviso de una versión nueva encontrada en segundo plano; abrirlo lleva al actualizador.
+    private func updateNotice(_ version: String) -> some View {
+        Button {
+            updates.check()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.down.circle.fill").foregroundStyle(.green)
+                Text("Ghost \(version) está disponible")
+                    .font(.caption)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.green.opacity(0.12)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: Estadísticas en vivo
 
     private var statsRow: some View {
@@ -455,15 +480,28 @@ struct GhostMenuBarView: View {
     // MARK: Pie
 
     private var footer: some View {
-        HStack {
-            Button("Ajustes…", action: openSettings)
-                .keyboardShortcut(",", modifiers: .command)
-            Spacer()
-            Button("Salir de Ghost", action: quit)
-                .keyboardShortcut("q", modifiers: .command)
+        VStack(spacing: 10) {
+            HStack {
+                Button("Ajustes…", action: openSettings)
+                    .keyboardShortcut(",", modifiers: .command)
+                Spacer()
+                Button("Salir de Ghost", action: quit)
+                    .keyboardShortcut("q", modifiers: .command)
+            }
+            .buttonStyle(.plain)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            // La versión, y una forma de buscar una nueva antes de la comprobación diaria.
+            HStack(spacing: 4) {
+                Text("Ghost \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") ·")
+                Button("Buscar actualizaciones…") { updates.check() }
+                    .keyboardShortcut("u", modifiers: .command)
+                    .buttonStyle(.plain)
+                    .underline()
+            }
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
+            .help(updates.enabled ? "Buscar una versión nueva ahora (⌘U)" : "Abrir la página de versiones (⌘U)")
         }
-        .buttonStyle(.plain)
-        .font(.callout)
-        .foregroundStyle(.secondary)
     }
 }

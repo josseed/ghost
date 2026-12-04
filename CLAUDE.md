@@ -101,6 +101,14 @@ No hay suite de tests: verifica con `swift build` y con el ciclo real
 `./install.sh` → `ghost on 1m` → `pmset -g assertions | grep Ghost` → `ghost sleep` →
 `ghost wake` → `ghost off`.
 
+### Actualizaciones (Sparkle)
+
+Ghost solo se conecta a GitHub para buscar versiones (una vez al día) y descargarlas cuando la
+persona lo elige; sin telemetría. Los releases llevan `SUFeedURL`/`SUPublicEDKey` en el
+`Info.plist` (los inserta `scripts/build-release.sh` si existe `Assets/sparkle-public-key.txt`)
+y publican `appcast.xml` firmado. `install.sh` compila sin clave: no hay actualizador y el botón
+«Buscar actualizaciones…» abre la página de versiones. Detalles en `docs/releasing.md`.
+
 ### Arquitectura (`Sources/Ghost/`)
 
 | Archivo | Responsabilidad |
@@ -112,6 +120,7 @@ No hay suite de tests: verifica con `swift build` y con el ciclo real
 | `BlackCurtainManager.swift` | Ventanas negras a nivel salvapantallas en todas las pantallas. |
 | `GhostLidManager.swift` | Modo tapa cerrada: `pmset -a disablesleep 0/1` vía `sudo -n`, regla `/etc/sudoers.d/ghost` instalada una vez con `osascript … with administrator privileges`, y restauración si quedó activo. |
 | `GhostMenuBarView.swift` | Popover SwiftUI y `GhostIcon` (fantasma de la barra de menú dibujado con `NSBezierPath` a partir de `AppIcon.svg`). |
+| `GhostUpdates.swift` | Sparkle: `SPUStandardUpdaterController`, avisos discretos (`pending`) y respaldo a la página de versiones sin clave. |
 | `GhostSettingsView.swift` | `GhostSettings` (UserDefaults), ventana de ajustes, grabador de atajos, login item (`SMAppService`). |
 | `Resources/Info.plist` | Excluido de SwiftPM; `install.sh` lo copia a `Ghost.app/Contents/`. |
 | `bin/ghost` | CLI en bash 3.2 (el de macOS). Envía `open -g ghost://…` y lee `~/Library/Application Support/Ghost/status`. |
@@ -120,7 +129,7 @@ No hay suite de tests: verifica con `swift build` y con el ciclo real
 
 ### Reglas del proyecto
 
-- **Solo frameworks de Apple.** No añadas dependencias SwiftPM.
+- **Solo frameworks de Apple, salvo Sparkle** (actualizaciones, versión exacta en `Package.swift`). No añadas más dependencias SwiftPM.
 - **Sin App Sandbox** y sin entitlements. `install.sh` firma **ad-hoc** (`codesign --sign -`);
   los releases (`scripts/build-release.sh`) firman con Developer ID + hardened runtime.
   Bundle ID: `com.kutamma.ghost` (antes `dev.ghost.Ghost`; la app migra esos ajustes).

@@ -30,3 +30,4 @@ jobs:
         run: |
           test "$(lipo -archs dist/Ghost.app/Contents/MacOS/Ghost)" = "x86_64 arm64"
           test "$(plutil -extract CFBundleIdentifier raw dist/Ghost.app/Contents/Info.plist)" = "com.kutamma.ghost"
+          test -d dist/Ghost.app/Contents/Frameworks/Sparkle.framework

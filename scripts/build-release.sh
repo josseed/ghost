@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  Ghost — release descargable
-#  Compila Ghost.app universal (Apple Silicon + Intel), la firma y arma
+#  Compila Ghost.app universal (Apple Silicon + Intel) con Sparkle, la firma y arma
 #  dist/Ghost-<versión>.dmg (con acceso directo a Aplicaciones) y su .sha256.
 #
 #  Uso:  scripts/build-release.sh <versión>        p. ej. scripts/build-release.sh 1.1.0
@@ -43,17 +43,36 @@ step "Compilando Ghost $VERSION (arm64 + x86_64)"
 bins=()
 for arch in arm64 x86_64; do
   swift build -c release --package-path "$ROOT" --arch "$arch" >&2
-  bins+=("$(swift build -c release --package-path "$ROOT" --arch "$arch" --show-bin-path)/Ghost")
+  bin_dir="$(swift build -c release --package-path "$ROOT" --arch "$arch" --show-bin-path)"
+  bins+=("$bin_dir/Ghost")
 done
+# Sparkle.framework de los artefactos de SwiftPM ya es universal: sirve el de cualquier arquitectura.
+SPARKLE_SRC="$bin_dir/Sparkle.framework"
+[[ -d "$SPARKLE_SRC" ]] || { echo "No se encontró Sparkle.framework en $bin_dir" >&2; exit 1; }
 
 # 2. Bundle
 step "Empaquetando Ghost.app"
 rm -rf "$APP" "$DMG" "$DMG.sha256"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 lipo -create "${bins[@]}" -output "$APP/Contents/MacOS/Ghost"
+# Sparkle (actualizaciones). Sus servicios XPC son solo para apps con sandbox; Ghost no lo usa.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+ditto "$SPARKLE_SRC" "$SPARKLE"
+rm -rf "$SPARKLE/Versions/B/XPCServices" "$SPARKLE/XPCServices"
 cp "$ROOT/Sources/Ghost/Resources/Info.plist" "$APP/Contents/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
 plutil -replace CFBundleVersion -string "$VERSION" "$APP/Contents/Info.plist"
+# Actualizaciones: el appcast del último release, firmado con la clave EdDSA cuya mitad pública
+# es Assets/sparkle-public-key.txt (sin clave no hay actualizador, p. ej. en un fork).
+ED_KEY="$(tr -d '[:space:]' < "$ROOT/Assets/sparkle-public-key.txt" 2>/dev/null || true)"
+if [[ "$ED_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+  plist="$APP/Contents/Info.plist"
+  plutil -insert SUFeedURL -string "https://github.com/josseed/ghost/releases/latest/download/appcast.xml" "$plist"
+  plutil -insert SUPublicEDKey -string "$ED_KEY" "$plist"
+  plutil -insert SURequireSignedFeed -bool true "$plist"
+  plutil -insert SUVerifyUpdateBeforeExtraction -bool true "$plist"
+  plutil -insert SUEnableAutomaticChecks -bool true "$plist"
+fi
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 install -m 755 "$ROOT/bin/ghost" "$APP/Contents/Resources/ghost"
 
@@ -67,14 +86,19 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 
-# 3. Firma
+# 3. Firma, de dentro hacia fuera: ayudantes de Sparkle, el framework y la app.
+SIGN=(codesign --force --sign)
 if [[ -n "$IDENTITY" ]]; then
   step "Firmando con $IDENTITY"
-  codesign --force --timestamp --options runtime --sign "$IDENTITY" "$APP"
+  SIGN+=("$IDENTITY" --timestamp --options runtime)
 else
   step "Firmando ad-hoc (sin GHOST_SIGN_IDENTITY)"
-  codesign --force --sign - "$APP"
+  SIGN+=(-)
 fi
+"${SIGN[@]}" "$SPARKLE/Versions/B/Autoupdate"
+"${SIGN[@]}" "$SPARKLE/Versions/B/Updater.app"
+"${SIGN[@]}" "$SPARKLE"
+"${SIGN[@]}" "$APP"
 codesign --verify --strict --deep "$APP"
 
 # 4. Notarizar la app y graparle el ticket (abre sin conexión)
