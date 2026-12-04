@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sintaxis de los scripts
+        run: for f in install.sh uninstall.sh bin/ghost scripts/*.sh; do bash -n "$f"; done
+      - name: Compilar y empaquetar (universal, firma ad-hoc)
+        run: scripts/build-release.sh 0.0.0
+      - name: Comprobar el bundle
+        run: |
+          test "$(lipo -archs dist/Ghost.app/Contents/MacOS/Ghost)" = "x86_64 arm64"
+          test "$(plutil -extract CFBundleIdentifier raw dist/Ghost.app/Contents/Info.plist)" = "com.kutamma.ghost"

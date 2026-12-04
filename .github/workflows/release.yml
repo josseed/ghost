@@ -1,0 +1,73 @@
+name: release
+# Al subir una etiqueta vX.Y.Z: Ghost.app universal firmada con el Developer ID de Kutamma,
+# notarizada y grapada, en un .dmg adjunto al release junto con su .sha256 y su attestation.
+# Corre en el environment `macos-release` (con revisor obligatorio), el único con los secrets
+# de Apple. Configuración: docs/releasing.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  macos-app:
+    runs-on: macos-26
+    environment: macos-release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Importar el certificado Developer ID en un llavero temporal
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          kpass="$(openssl rand -hex 24)"
+          security create-keychain -p "$kpass" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$kpass" "$keychain"
+          printf '%s' "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$kpass" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-identity -v -p codesigning "$keychain" | awk -F'"' '/Developer ID Application/ { print $2; exit }')"
+          test -n "$identity" || { echo "MACOS_CERT_P12 no trae una identidad Developer ID Application"; exit 1; }
+          echo "GHOST_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+      - name: Compilar, firmar, notarizar y empaquetar
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$APPLE_API_KEY_PATH"' EXIT
+          (umask 077 && printf '%s' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY_PATH")
+          scripts/build-release.sh "${TAG#v}"
+      - name: Attestation de procedencia del DMG
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/Ghost-*.dmg
+      - name: Publicar el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cd dist
+          dmg="$(ls Ghost-*.dmg)"
+          cp "$BUNDLE" "$dmg.sigstore.json"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Ghost ${TAG#v}" --generate-notes --verify-tag
+          gh release upload "$TAG" "$dmg" "$dmg.sha256" "$dmg.sigstore.json" --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Borrar el llavero temporal
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
