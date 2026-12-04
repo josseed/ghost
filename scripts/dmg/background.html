@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  Fondo de la ventana que se ve al abrir Ghost-X.Y.Z.dmg. scripts/dmg/render.sh lo exporta a
+  Assets/dmg/background.png (@1x y @2x). Tamaño de ventana, centros y tamaño de los íconos:
+  mantener en sincronía con scripts/dmg/settings.py.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --w: 640px; --h: 400px; --app-x: 170px; --apps-x: 470px; --icons-y: 205px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: var(--w); height: var(--h); overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(260px 200px at var(--app-x) var(--icons-y), rgba(123, 140, 255, .30), transparent 70%),
+      radial-gradient(230px 180px at var(--apps-x) var(--icons-y), rgba(123, 140, 255, .12), transparent 70%),
+      linear-gradient(#2c303c, #07080b);
+    color: #f4f5fa;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .star { position: absolute; border-radius: 50%; background: #fff; }
+  header { position: absolute; top: 40px; left: 0; right: 0; text-align: center; }
+  h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.015em; }
+  header p { margin: 7px 0 0; font-size: 13px; color: rgba(232, 235, 248, .62); }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+  <span class="star" style="left: 76px; top: 82px; width: 3px; height: 3px; opacity: .5"></span>
+  <span class="star" style="left: 552px; top: 68px; width: 2px; height: 2px; opacity: .45"></span>
+  <span class="star" style="left: 506px; top: 126px; width: 3px; height: 3px; opacity: .35"></span>
+  <span class="star" style="left: 44px; top: 250px; width: 2px; height: 2px; opacity: .3"></span>
+  <span class="star" style="left: 596px; top: 282px; width: 2px; height: 2px; opacity: .3"></span>
+  <span class="star" style="left: 318px; top: 330px; width: 2px; height: 2px; opacity: .25"></span>
+  <header>
+    <h1>Arrastra Ghost a Aplicaciones</h1>
+    <p>y búscalo en la barra de menú</p>
+  </header>
+  <svg width="640" height="400" viewBox="0 0 640 400" aria-hidden="true">
+    <!-- Estela de la app a Aplicaciones -->
+    <path d="M 245 200 C 290 150, 350 150, 398 192" fill="none" stroke="rgba(185,195,255,.55)"
+          stroke-width="2.4" stroke-dasharray="1 10" stroke-linecap="round"/>
+    <path d="M 386 180 L 400 194 L 382 199" fill="none" stroke="rgba(185,195,255,.8)"
+          stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Fantasmita en vuelo -->
+    <g transform="translate(308 142)">
+      <path d="M 0 15 C 0 6 6 0 13 0 C 20 0 26 6 26 15 V 28 a 4.33 3 0 0 1 -8.67 0 a 4.33 3 0 0 1 -8.67 0 a 4.33 3 0 0 1 -8.66 0 Z"
+            fill="#eef0fa"/>
+      <path d="M 7 15 q 2.2 2.2 4.4 0 M 14.6 15 q 2.2 2.2 4.4 0" stroke="#1b1e27" stroke-width="1.7"
+            fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+</body>
+</html>
