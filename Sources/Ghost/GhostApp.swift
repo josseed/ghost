@@ -38,6 +38,7 @@ enum GhostApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: GhostController { .shared }
     private var settings: GhostSettings { .shared }
+    private let updates = GhostUpdates()
 
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
@@ -157,6 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let root = GhostMenuBarView(
             controller: controller,
             settings: settings,
+            updates: updates,
             openSettings: { [weak self] in self?.showSettings() },
             quit: { NSApp.terminate(nil) }
         )
@@ -194,6 +196,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
+    @objc private func checkForUpdates() {
+        popover.performClose(nil)
+        updates.check()
+    }
+
     // MARK: Menú principal
     // Una app agente no tiene barra de menús visible, pero sin este menú los atajos
     // estándar (⌘C, ⌘V, ⌘W, ⌘Q) no funcionarían en la ventana de ajustes.
@@ -205,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainMenu.addItem(appItem)
         let appMenu = NSMenu(title: "Ghost")
         appMenu.addItem(withTitle: "Ajustes…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        appMenu.addItem(withTitle: "Buscar actualizaciones…", action: #selector(checkForUpdates), keyEquivalent: "u").target = self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Cerrar ventana", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         appMenu.addItem(withTitle: "Salir de Ghost", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
