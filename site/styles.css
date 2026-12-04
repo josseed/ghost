@@ -145,6 +145,7 @@ h1 em { font-style: normal; color: var(--text-3); }
 
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 #instalar .cards { grid-template-columns: repeat(3, 1fr); }
+.center-dl { margin-top: 28px; text-align: center; }
 .cards-small { grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
 .card { padding: 24px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--card-border); }
 .card h3 { font-size: 18px; margin-bottom: 8px; }

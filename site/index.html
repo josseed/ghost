@@ -23,7 +23,6 @@
       </a>
       <nav class="nav-links" aria-label="Principal">
         <a href="#modos">Modos</a>
-        <a href="#terminal">Terminal</a>
         <a href="#privacidad">Privacidad</a>
         <a href="#instalar">Instalar</a>
       </nav>
@@ -144,39 +143,17 @@
       </div>
     </section>
 
-    <section class="section" id="terminal">
-      <div class="wrap split">
-        <div>
-          <h2>También desde la terminal</h2>
-          <p>El comando <code>ghost</code> y el esquema <code>ghost://</code> te permiten usarlo desde
-            scripts, Atajos, Raycast, Alfred o Stream Deck.</p>
-          <p class="muted">Las duraciones van de 1 minuto a 30 días. <code>ghost status --json</code>
-            devuelve el estado para tus scripts.</p>
-        </div>
-        <pre class="term" aria-label="Ejemplos del comando ghost"><code><span class="c"># despierto durante 2 horas y pantalla apagada</span>
-<span class="p">$</span> ghost on 2h &amp;&amp; ghost sleep
-
-<span class="c"># enciende la pantalla</span>
-<span class="p">$</span> ghost wake
-
-<span class="c"># seguir con la tapa cerrada</span>
-<span class="p">$</span> ghost lid on
-
-<span class="c"># desde Atajos o cualquier app</span>
-<span class="p">$</span> open ghost://on?hours=2</code></pre>
-      </div>
-    </section>
 
     <section class="section" id="privacidad">
       <div class="wrap">
         <div class="section-head">
           <h2>Tranquilo como un fantasma</h2>
-          <p>Ghost es 100 % nativo (Swift, SwiftUI, AppKit e IOKit) y casi no tiene dependencias (solo Sparkle, para actualizar).</p>
+          <p>Una app nativa para Mac, liviana, sin publicidad y sin cuentas.</p>
         </div>
         <ul class="facts">
           <li><strong>Sin telemetría.</strong> Solo se conecta a GitHub para buscar versiones nuevas (una vez al día) y descargarlas cuando tú lo eliges.</li>
           <li><strong>Solo usa tu Mac.</strong> Funciona con herramientas que ya trae macOS. No pide Accesibilidad, Grabación de pantalla ni Monitorización de entrada; solo pide tu contraseña una vez si activas el modo tapa cerrada. <a href="https://github.com/josseed/ghost#permisos-y-qué-usa-de-tu-mac">Qué usa y por qué</a>.</li>
-          <li><strong>Reversible.</strong> Usa aserciones de energía de macOS: si Ghost se cierra, el Mac vuelve a dormir con normalidad.</li>
+          <li><strong>Reversible.</strong> Si cierras Ghost, el Mac vuelve a dormir con normalidad. Nunca queda «pegado» despierto.</li>
           <li><strong>Verificable.</strong> El código es abierto, y cada versión está firmada con un certificado de desarrollador y notarizada por Apple.</li>
         </ul>
       </div>
@@ -187,27 +164,23 @@
         <div class="section-head">
           <h2>Instalar</h2>
         </div>
-        <div class="cards">
+        <div class="cards cards-steps">
           <article class="card">
             <h3>1 · Descarga</h3>
-            <p>Abre el <code>.dmg</code> y arrastra Ghost a Aplicaciones. Busca el fantasma en la barra
-              de menú.</p>
-            <p><a href="https://github.com/josseed/ghost/releases/latest">Última versión →</a></p>
+            <p>Pulsa «Descargar para Mac». Funciona en Mac con Apple Silicon o Intel y macOS 14 o posterior.</p>
           </article>
           <article class="card">
-            <h3>2 · Con Claude Code</h3>
-            <p>Pega esto en Claude Code y compilará e instalará Ghost en tu Mac:</p>
-            <button class="install" type="button" data-copy="Instálame Ghost desde github.com/josseed/ghost">
-              Instálame Ghost desde github.com/josseed/ghost <span class="copy-label">Copiar</span>
-            </button>
+            <h3>2 · Arrastra</h3>
+            <p>Abre el archivo descargado y arrastra Ghost a Aplicaciones.</p>
           </article>
           <article class="card">
-            <h3>3 · Desde el código</h3>
-            <p>Solo necesitas las Command Line Tools de Apple:</p>
-            <button class="install" type="button" data-copy="git clone https://github.com/josseed/ghost.git &amp;&amp; cd ghost &amp;&amp; ./install.sh">
-              <span class="prompt">$</span> git clone … &amp;&amp; ./install.sh <span class="copy-label">Copiar</span>
-            </button>
+            <h3>3 · Listo</h3>
+            <p>Abre Ghost y busca el fantasma en la barra de menú. Cuando haya una versión nueva, te avisa.</p>
           </article>
+        </div>
+        <div class="dl center-dl" data-download>
+          <a class="btn btn-primary" data-download-main href="https://github.com/josseed/ghost/releases/latest">Descargar para Mac</a>
+          <p class="dl-meta" data-download-meta>Apple Silicon e Intel · macOS 14 o posterior</p>
         </div>
       </div>
     </section>

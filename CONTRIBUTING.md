@@ -19,7 +19,14 @@ swift build                          # compila (debug)
 scripts/build-release.sh 0.0.0       # .dmg universal con firma ad-hoc, como en CI
 ```
 
-Más detalles de la estructura en [CLAUDE.md](CLAUDE.md).
+`./install.sh` acepta `--no-launch`, `--no-cli` (sin el comando `ghost`) y `--user` (instala en
+`~/Applications`). Se revierte con `./uninstall.sh` (`--purge` borra también los ajustes).
+Las compilaciones locales no traen el actualizador: su botón abre la página de versiones.
+
+Con Claude Code basta con abrir el repositorio y pedir «Instálame esto»: sigue los pasos de
+[CLAUDE.md](CLAUDE.md), donde también están la estructura del código y la solución de problemas.
+
+Cómo se publica una versión firmada: [docs/releasing.md](docs/releasing.md).
 
 ## Pull requests
 
