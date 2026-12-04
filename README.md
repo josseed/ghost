@@ -15,7 +15,8 @@ Como Caffeine o Amphetamine, pero con "modo fantasma": sistema despierto + panta
 
 - 🪶 100 % nativa (Swift, SwiftUI, AppKit, IOKit). Sin dependencias, sin telemetría, sin red.
 - 🔓 No pide permisos de Accesibilidad.
-- 🛠️ Se instala sin Xcode: solo hacen falta las Command Line Tools gratuitas de Apple.
+- 📦 Descarga lista para usar: firmada y notarizada por Apple, se abre sin avisos. Si prefieres
+  compilarla tú, bastan las Command Line Tools gratuitas de Apple (sin Xcode).
 
 Web: **[josseed.github.io/ghost](https://josseed.github.io/ghost/)**
 
