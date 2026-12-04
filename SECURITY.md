@@ -2,7 +2,7 @@
 
 ## Qué hace Ghost en tu Mac
 
-- **Sin red:** la app no abre conexiones, no tiene telemetría ni actualizaciones automáticas.
+- **Red mínima:** Ghost solo se conecta a GitHub para buscar versiones nuevas (una vez al día) y para descargarlas cuando tú lo eliges. No tiene telemetría ni envía datos tuyos. Cada actualización se verifica con una firma propia y con la firma de Apple antes de instalarse.
 - **Sin permisos especiales:** no pide Accesibilidad, Monitorización de entrada, Grabación
   de pantalla ni ningún otro permiso de privacidad. El atajo global usa la API
   `RegisterEventHotKey`, que no puede leer otras teclas.

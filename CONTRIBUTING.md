@@ -5,7 +5,7 @@ Gracias por querer mejorar Ghost. Es un proyecto pequeño y de código abierto (
 ## Antes de empezar
 
 - Para cambios grandes, abre primero un issue para conversarlo.
-- Ghost no tiene red, telemetría ni dependencias, y no pide permisos de privacidad.
+- Ghost no tiene telemetría, solo usa Sparkle (actualizaciones) como dependencia, y no pide permisos de privacidad.
   Los cambios deben mantenerlo así.
 - Los textos de la app y la documentación van en español neutro (tú).
 

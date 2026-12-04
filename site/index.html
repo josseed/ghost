@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ghost: tu Mac sigue trabajando, la pantalla no</title>
-  <meta name="description" content="App gratuita y de código abierto para la barra de menú de macOS: mantiene el Mac despierto y apaga la pantalla al instante con un atajo. Sin red, sin telemetría, sin permisos especiales.">
+  <meta name="description" content="App gratuita y de código abierto para la barra de menú de macOS: mantiene el Mac despierto y apaga la pantalla al instante con un atajo. Sin telemetría y sin permisos especiales; solo consulta GitHub para avisarte de versiones nuevas.">
   <meta property="og:title" content="Ghost: tu Mac sigue trabajando, la pantalla no">
   <meta property="og:description" content="Mantén el Mac despierto (descargas, compilaciones, backups, agentes de IA) y apaga la pantalla al instante con ⇧⌘G.">
   <meta property="og:type" content="website">
@@ -52,7 +52,7 @@
               <p class="dl-meta" data-download-meta>Apple Silicon e Intel · macOS 14 o posterior</p>
             </div>
           </div>
-          <p class="fine">Gratis y de código abierto (MIT) · sin cuenta · sin red · firmada y notarizada por Apple</p>
+          <p class="fine">Gratis y de código abierto (MIT) · sin cuenta · sin telemetría · firmada y notarizada por Apple</p>
         </div>
 
         <figure class="demo" aria-label="Demostración: la pantalla del Mac se apaga mientras una descarga sigue avanzando">
@@ -171,10 +171,10 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Tranquilo como un fantasma</h2>
-          <p>Ghost es 100 % nativo (Swift, SwiftUI, AppKit e IOKit) y no tiene dependencias.</p>
+          <p>Ghost es 100 % nativo (Swift, SwiftUI, AppKit e IOKit) y casi no tiene dependencias (solo Sparkle, para actualizar).</p>
         </div>
         <ul class="facts">
-          <li><strong>Sin red.</strong> No abre conexiones, no tiene telemetría ni actualizaciones automáticas.</li>
+          <li><strong>Sin telemetría.</strong> Solo se conecta a GitHub para buscar versiones nuevas (una vez al día) y descargarlas cuando tú lo eliges.</li>
           <li><strong>Sin permisos especiales.</strong> No pide Accesibilidad, Grabación de pantalla ni Monitorización de entrada.</li>
           <li><strong>Reversible.</strong> Usa aserciones de energía de macOS: si Ghost se cierra, el Mac vuelve a dormir con normalidad.</li>
           <li><strong>Verificable.</strong> El código es abierto, y cada versión está firmada con un certificado de desarrollador y notarizada por Apple.</li>

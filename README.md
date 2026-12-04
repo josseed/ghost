@@ -13,7 +13,7 @@ cuando el equipo trabaja en segundo plano todo el día.
 
 Como Caffeine o Amphetamine, pero con "modo fantasma": sistema despierto + pantalla apagada.
 
-- 🪶 100 % nativa (Swift, SwiftUI, AppKit, IOKit). Sin dependencias, sin telemetría, sin red.
+- 🪶 100 % nativa (Swift, SwiftUI, AppKit, IOKit). Sin telemetría; solo se conecta a GitHub para buscar versiones nuevas.
 - 🔓 No pide permisos de Accesibilidad.
 - 📦 Descarga lista para usar: firmada y notarizada por Apple, se abre sin avisos. Si prefieres
   compilarla tú, bastan las Command Line Tools gratuitas de Apple (sin Xcode).
@@ -59,8 +59,10 @@ exactamente qué pulsar.
 - Compila el código fuente de este repositorio en tu Mac; no descarga binarios.
 - Solo escribe en `/Applications/Ghost.app` (o `~/Applications`), en `/usr/local/bin/ghost`
   (o `~/.local/bin/ghost`) y en `~/Library/Application Support/Ghost`.
-- Nunca pide tu contraseña ni envía datos a internet. Ghost no tiene telemetría ni
-  conexiones de red.
+- Nunca pide tu contraseña ni envía datos tuyos a internet. Ghost no tiene telemetría; las
+  versiones compiladas con este instalador no se conectan a la red ni se actualizan solas.
+- La versión descargable (`.dmg`) busca versiones nuevas en GitHub una vez al día y solo
+  instala una si tú lo decides (botón «Buscar actualizaciones…» en el panel, `⌘U`).
 - Todo se revierte con `./uninstall.sh`.
 
 ## Instalación manual
