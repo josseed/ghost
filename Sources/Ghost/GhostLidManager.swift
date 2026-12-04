@@ -72,7 +72,7 @@ enum GhostLidManager {
             "set -e",
             "umask 077",
             "tmp=$(/usr/bin/mktemp /private/tmp/ghost-sudoers.XXXXXX)",
-            "echo '# Ghost (github.com/MagdaIG/ghost): Modo tapa cerrada sin contraseña. Lo quita uninstall.sh.' > $tmp",
+            "echo '# Ghost (github.com/josseed/ghost): Modo tapa cerrada sin contraseña. Lo quita uninstall.sh.' > $tmp",
             "echo '\(rule)' >> $tmp",
             "/usr/sbin/visudo -cf $tmp > /dev/null",
             "/usr/sbin/chown root:wheel $tmp",

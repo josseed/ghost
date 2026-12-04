@@ -19,7 +19,7 @@
 set -euo pipefail
 
 APP_NAME="Ghost"
-BUNDLE_ID="dev.ghost.Ghost"
+BUNDLE_ID="com.kutamma.ghost"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIST_DIR="$ROOT/dist"
 STAGED_APP="$DIST_DIR/$APP_NAME.app"

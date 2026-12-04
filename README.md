@@ -17,14 +17,29 @@ Como Caffeine o Amphetamine, pero con "modo fantasma": sistema despierto + panta
 - 🔓 No pide permisos de Accesibilidad.
 - 🛠️ Se instala sin Xcode: solo hacen falta las Command Line Tools gratuitas de Apple.
 
+Web: **[josseed.github.io/ghost](https://josseed.github.io/ghost/)**
+
 ---
+
+## Descargar
+
+Descarga `Ghost-X.Y.Z.dmg` del [último release](https://github.com/josseed/ghost/releases/latest),
+ábrelo y arrastra Ghost a Aplicaciones. Es una app universal (Apple Silicon e Intel) firmada
+con el Developer ID de Kutamma SpA y notarizada por Apple, así que se abre sin avisos.
+
+Para comprobar que el `.dmg` salió de este repositorio:
+
+```bash
+shasum -a 256 -c Ghost-X.Y.Z.dmg.sha256
+gh attestation verify Ghost-X.Y.Z.dmg --repo josseed/ghost
+```
 
 ## Instalación en 1 paso (con Claude Code)
 
 Abre Claude Code en una carpeta cualquiera y pega:
 
 ```
-Instálame Ghost desde github.com/MagdaIG/ghost
+Instálame Ghost desde github.com/josseed/ghost
 ```
 
 Claude clonará el repositorio en `~/ghost`, leerá sus instrucciones (`CLAUDE.md`), compilará
@@ -32,7 +47,7 @@ la app, la firmará localmente, la copiará a `/Applications`, instalará el com
 la abrirá. Si falta algo (por ejemplo las herramientas de desarrollo de Apple), te dirá
 exactamente qué pulsar.
 
-> **Incluye siempre `MagdaIG/ghost`.** Si dices solo "instala ghost", Claude podría
+> **Incluye siempre `josseed/ghost`.** Si dices solo "instala ghost", Claude podría
 > confundirlo con *Ghost*, la plataforma de blogs (`npm install ghost-cli`), que no tiene
 > nada que ver.
 >
@@ -53,7 +68,7 @@ Requisitos: macOS 14 Sonoma o posterior.
 
 ```bash
 xcode-select --install          # solo si nunca instalaste las Command Line Tools
-git clone https://github.com/MagdaIG/ghost.git
+git clone https://github.com/josseed/ghost.git
 cd ghost
 ./install.sh
 ```
@@ -232,6 +247,10 @@ swift build               # compila (debug)
 
 Estructura, reglas y solución de problemas en [CLAUDE.md](CLAUDE.md).
 
+Para contribuir, mira [CONTRIBUTING.md](CONTRIBUTING.md). Cómo se publica una versión
+firmada: [docs/releasing.md](docs/releasing.md).
+
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+MIT — ver [LICENSE](LICENSE). Creado por [@MagdaIG](https://github.com/MagdaIG) y
+[@josseed](https://github.com/josseed).
