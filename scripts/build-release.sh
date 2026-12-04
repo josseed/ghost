@@ -85,12 +85,14 @@ if [[ ${#NOTARY[@]} -gt 0 ]]; then
   xcrun stapler staple "$APP"
 fi
 
-# 5. DMG: la app y un enlace a /Applications para arrastrarla
+# 5. DMG: ventana con fondo (scripts/dmg/), la app y un enlace a Aplicaciones para arrastrarla
 step "Creando $(basename "$DMG")"
-mkdir -p "$WORK/dmg"
-ditto "$APP" "$WORK/dmg/Ghost.app"
-ln -s /Applications "$WORK/dmg/Aplicaciones"
-hdiutil create -quiet -volname "Ghost $VERSION" -srcfolder "$WORK/dmg" -fs HFS+ -format UDZO -ov "$DMG"
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || { echo "dmgbuild requiere Python 3.11+" >&2; exit 1; }
+python3 -m venv "$WORK/venv"
+"$WORK/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary :all: \
+  -r "$ROOT/scripts/dmg/requirements.txt"
+"$WORK/venv/bin/dmgbuild" -s "$ROOT/scripts/dmg/settings.py" -D app="$APP" -D root="$ROOT" \
+  -D icon="$APP/Contents/Resources/AppIcon.icns" "Ghost $VERSION" "$DMG" >/dev/null
 if [[ -n "$IDENTITY" ]]; then
   codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 fi
