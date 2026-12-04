@@ -14,7 +14,8 @@ cuando el equipo trabaja en segundo plano todo el día.
 Como Caffeine o Amphetamine, pero con "modo fantasma": sistema despierto + pantalla apagada.
 
 - 🪶 100 % nativa (Swift, SwiftUI, AppKit, IOKit). Sin telemetría; solo se conecta a GitHub para buscar versiones nuevas.
-- 🔓 No pide permisos de Accesibilidad.
+- 🔓 Solo usa funciones que ya trae tu Mac. Lo que puede pedirte, y por qué, está en
+  [Permisos y qué usa de tu Mac](#permisos-y-qué-usa-de-tu-mac).
 - 📦 Descarga lista para usar: firmada y notarizada por Apple, se abre sin avisos. Si prefieres
   compilarla tú, bastan las Command Line Tools gratuitas de Apple (sin Xcode).
 
@@ -199,6 +200,40 @@ Las duraciones temporizadas (`minutes`, `hours` y `ghost on <duración>`) van de
 En Atajos también puedes usar «Ejecutar script de shell» con `/usr/local/bin/ghost sleep`.
 
 ---
+
+## Permisos y qué usa de tu Mac
+
+Ghost no instala controladores ni procesos en segundo plano, y no lee lo que escribes ni lo
+que hay en tu pantalla. Todo lo hace con funciones que ya vienen en macOS.
+
+### Lo que macOS puede pedirte
+
+| Cuándo | Qué ves | Por qué |
+|---|---|---|
+| La primera vez que activas «Funcionar con la tapa cerrada» | macOS pide tu contraseña de administrador | Para que el Mac no se duerma con la tapa cerrada hace falta `pmset -a disablesleep`, que requiere permiso de administrador. Ghost guarda una regla en `/etc/sudoers.d/ghost` que permite **solo** activarlo y desactivarlo (`pmset -a disablesleep 1` y `0`), sin volver a preguntarte. Nada más se ejecuta como administrador. |
+| Al activar «Abrir Ghost al iniciar sesión» | Un aviso de macOS: «Ghost agregó un ítem de inicio de sesión» | Es el registro normal de macOS para apps que se abren solas. Lo quitas en Ajustes del Sistema › General › Ítems de inicio. |
+| Al instalar una actualización | La ventana de actualización de Ghost | Siempre la eliges tú. Antes de instalar se comprueban la firma de Ghost y la de Apple. |
+
+Ghost **no** pide Accesibilidad, Monitorización de entrada, Grabación de pantalla, Ubicación ni
+acceso a tus archivos.
+
+### Qué usa de tu Mac para cada función
+
+| Función | Qué usa | De dónde viene |
+|---|---|---|
+| Mantener el Mac despierto | Aserciones de energía (`IOPMAssertion`), las mismas que usa `caffeinate` | IOKit, parte de macOS |
+| Apagar la pantalla al instante | `pmset displaysleepnow` | Comando de macOS en `/usr/bin` |
+| Encender la pantalla | `IOPMAssertionDeclareUserActivity` (como si movieras el ratón, sin enviar teclas a ninguna app) | IOKit |
+| Atajo global `⇧⌘G` | `RegisterEventHotKey`, la API que usan Spotlight o Raycast. Solo recibe tu atajo, no las demás teclas | Carbon, parte de macOS |
+| Activador por apps | La lista de apps abiertas (nombre e identificador) | `NSWorkspace`, parte de macOS |
+| Activadores por CPU y red | El uso total de CPU y el total de bytes que pasan por la red. No ve qué sitios visitas ni qué contenido viaja | `host_statistics` y `getifaddrs`, parte de macOS |
+| Protección de batería | El nivel de batería y si está enchufado | IOKit |
+| Tapa cerrada | `pmset -a disablesleep` (ver la tabla anterior) | Comando de macOS |
+| Buscar versiones nuevas | Una consulta a GitHub una vez al día (`appcast.xml` del último release) | Sparkle, la única dependencia |
+
+Lo único que sale de tu Mac es esa consulta diaria a GitHub. Ghost no tiene telemetría y no
+envía datos tuyos. Sus ajustes quedan en `~/Library/Preferences/com.kutamma.ghost.plist`, y el
+estado que lee el comando `ghost`, en `~/Library/Application Support/Ghost/status`.
 
 ## Cómo funciona
 
