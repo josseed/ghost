@@ -1,3 +1,4 @@
+import GhostSecurity
 import AppKit
 import Carbon.HIToolbox
 import Combine
@@ -29,6 +30,9 @@ final class GhostSettings: ObservableObject {
         didSet {
             if let data = try? JSONEncoder().encode(hotkey) { defaults.set(data, forKey: Key.hotkey) }
         }
+    }
+    @Published var lockOnGhost: Bool {
+        didSet { defaults.set(lockOnGhost, forKey: "lockOnGhost") }
     }
     @Published var useBlackCurtain: Bool {
         didSet { defaults.set(useBlackCurtain, forKey: Key.useBlackCurtain) }
@@ -77,6 +81,7 @@ final class GhostSettings: ObservableObject {
         } else {
             hotkey = .default
         }
+        lockOnGhost = defaults.bool(forKey: "lockOnGhost")
         useBlackCurtain = defaults.bool(forKey: Key.useBlackCurtain)
         batteryProtectionEnabled = defaults.bool(forKey: Key.batteryProtectionEnabled)
         batteryThreshold = defaults.integer(forKey: Key.batteryThreshold)
@@ -215,6 +220,14 @@ struct GhostSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if FileManager.default.fileExists(atPath: LidIdentity.legacy) {
+                Button("Retirar el permiso antiguo de tapa cerrada") {
+                    controller.migrateLegacyPermission()
+                }
+                .disabled(controller.lidAuthorizing || controller.lidModeActive)
+                if let notice = controller.notice { Text(notice).font(.caption) }
+            }
+            Toggle("Bloquear la sesión al activar el modo Ghost", isOn: $settings.lockOnGhost)
             Picker("Modo Ghost", selection: $settings.useBlackCurtain) {
                 Text("Apagar pantalla").tag(false)
                 Text("Cortina negra").tag(true)
@@ -377,7 +390,7 @@ struct GhostSettingsView: View {
         } header: {
             Text("Terminal y Atajos")
         } footer: {
-            Text("URLs disponibles: ghost://on?minutes=30, ghost://off, ghost://toggle, ghost://sleep, ghost://wake, ghost://curtain, ghost://settings")
+            Text("Los cambios desde Terminal y Atajos piden confirmación. URLs disponibles: ghost://on?minutes=30, ghost://off, ghost://toggle, ghost://sleep, ghost://wake, ghost://curtain, ghost://settings")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)

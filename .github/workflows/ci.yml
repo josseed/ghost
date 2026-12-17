@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Sintaxis de los scripts
         run: for f in install.sh uninstall.sh bin/ghost scripts/*.sh; do bash -n "$f"; done
+      - name: Pruebas de seguridad
+        run: swift test
       - name: Compilar y empaquetar (universal, firma ad-hoc)
         run: scripts/build-release.sh 0.0.0
       - name: Comprobar el bundle
@@ -31,3 +33,5 @@ jobs:
           test "$(lipo -archs dist/Ghost.app/Contents/MacOS/Ghost)" = "x86_64 arm64"
           test "$(plutil -extract CFBundleIdentifier raw dist/Ghost.app/Contents/Info.plist)" = "com.kutamma.ghost"
           test -d dist/Ghost.app/Contents/Frameworks/Sparkle.framework
+          test "$(lipo -archs dist/Ghost.app/Contents/MacOS/GhostLidService)" = "x86_64 arm64"
+          plutil -lint dist/Ghost.app/Contents/Library/LaunchDaemons/com.kutamma.ghost.lid.plist

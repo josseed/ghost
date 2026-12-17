@@ -3,12 +3,12 @@
 #  Ghost — desinstalador
 #  Cierra Ghost (liberando sus aserciones de energía), quita el inicio automático,
 #  borra Ghost.app, el comando `ghost`, la línea de PATH que añadió install.sh y la
-#  regla /etc/sudoers.d/ghost del Modo tapa cerrada (si se activó alguna vez).
+#  autorización del servicio de energía. Avisa si queda una regla antigua.
 #
 #  Uso:  ./uninstall.sh [--purge]
 #        --purge  borra también las preferencias (atajo, triggers, umbrales…)
 #
-#  No interactivo: si algo requiere sudo y no hay sudo sin contraseña, lo indica
+#  Requiere confirmación en Ghost. Si algo requiere sudo, lo indica
 #  con el comando exacto para ejecutarlo a mano.
 # =============================================================================
 set -euo pipefail
@@ -16,7 +16,7 @@ set -euo pipefail
 APP_NAME="Ghost"
 BUNDLE_ID="com.kutamma.ghost"
 LEGACY_BUNDLE_ID="dev.ghost.Ghost"
-PROC_PATTERN="$APP_NAME.app/Contents/MacOS/$APP_NAME"
+PROC_PATTERN="$APP_NAME.app/Contents/MacOS/$APP_NAME([[:space:]]|$)"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 PATH_MARKER_BEGIN="# >>> ghost cli >>>"
 PATH_MARKER_END="# <<< ghost cli <<<"
@@ -58,20 +58,24 @@ done
 # 1. Quitar inicio automático y cerrar la app. Si no está abierta, se lanza un instante
 #    en segundo plano solo para que se dé de baja de Ítems de inicio y se cierre.
 if [ "${#APPS[@]}" -gt 0 ] || pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
-  open -g "ghost://prepare-uninstall" >/dev/null 2>&1 || true
+  echo "Confirma la desinstalación en Ghost. Desactiva antes el modo tapa cerrada."
+  open -g "ghost://prepare-uninstall" || exit 1
   sleep 1
-  for _ in $(seq 1 20); do
+  for _ in $(seq 1 240); do
     pgrep -f "$PROC_PATTERN" >/dev/null 2>&1 || break
     sleep 0.25
   done
-  pkill -f "$PROC_PATTERN" >/dev/null 2>&1 || true
+  if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1 || [ -e /private/var/db/com.kutamma.ghost.lid.active ]; then
+    warn "Ghost o su servicio continúan activos. Se cancela la desinstalación."
+    exit 1
+  fi
   ok "Ghost cerrado y retirado del inicio de sesión"
 fi
 
-# 1b. Modo tapa cerrada: restaurar el reposo y quitar la regla de sudoers.
+# 1b. Nunca eliminar una regla sin comprobar su contenido.
 if [ -e /etc/sudoers.d/ghost ]; then
-  sudo -n /usr/bin/pmset -a disablesleep 0 >/dev/null 2>&1 || true
-  remove_path /etc/sudoers.d/ghost
+  warn "Queda una regla antigua. Comprueba el reposo y revisa /etc/sudoers.d/ghost antes de retirarla."
+  MANUAL_STEPS+=("sudo visudo -f /etc/sudoers.d/ghost")
 fi
 
 # 2. App

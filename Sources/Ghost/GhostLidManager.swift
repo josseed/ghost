@@ -1,148 +1,87 @@
 import Foundation
+import GhostSecurity
+import ServiceManagement
+import Security
 
-// MARK: - Modo tapa cerrada
-//
-// Al cerrar la tapa (sin monitor externo + corriente), macOS duerme el Mac aunque haya
-// aserciones de energía: ninguna API de usuario lo impide. La única vía soportada es
-// `pmset -a disablesleep 1`, que exige root.
-//
-// Para no pedir la contraseña cada vez, Ghost instala UNA vez (con el diálogo de
-// administrador de macOS) una regla en /etc/sudoers.d/ghost que solo permite, sin
-// contraseña y solo a este usuario, exactamente estos dos comandos:
-//
-//     /usr/bin/pmset -a disablesleep 1
-//     /usr/bin/pmset -a disablesleep 0
-//
-// Nada más se ejecuta como root. La regla se valida con `visudo -c` antes de instalarla
-// y `uninstall.sh` la retira.
-//
-// Seguridad: si Ghost se cierra con el modo activo, `disablesleep` sobreviviría. Por eso
-// Ghost lo desactiva al salir, al terminar la sesión, por batería baja y, al arrancar,
-// si una ejecución anterior lo dejó activado (marca en UserDefaults).
+@MainActor
+final class GhostLidManager {
+    static let service = SMAppService.daemon(plistName: LidIdentity.label + ".plist")
+    private var connection: NSXPCConnection?
+    private var pending: UUID?
+    private var timeout: Task<Void, Never>?
 
-enum GhostLidManager {
-    static let sudoersPath = "/etc/sudoers.d/ghost"
-    private static let pmset = "/usr/bin/pmset"
-    private static let sudo = "/usr/bin/sudo"
-    private static let leftoverKey = "lidSleepDisabledByGhost"
-
-    /// ¿Está instalada la regla que permite cambiarlo sin contraseña?
-    static var isAuthorized: Bool {
-        run(sudo, ["-n", "-l", pmset, "-a", "disablesleep", "1"]) == 0
-    }
-
-    /// Estado real del sistema según `pmset -g` ("SleepDisabled 1").
-    static var isSleepDisabled: Bool {
-        let output = capture(pmset, ["-g"])
-        for line in output.split(separator: "\n") {
-            let parts = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
-            if parts.count >= 2, parts[0] == "SleepDisabled" { return parts[1] == "1" }
+    static func authorize() -> String? {
+        var requirement: SecRequirement?
+        var code: SecCode?
+        guard SecRequirementCreateWithString(LidIdentity.client as CFString, [], &requirement) == errSecSuccess,
+              SecCodeCopySelf([], &code) == errSecSuccess, let code, let requirement,
+              SecCodeCheckValidity(code, [], requirement) == errSecSuccess else {
+            return "El modo tapa cerrada requiere la versión oficial firmada de Ghost."
         }
-        return false
-    }
-
-    /// Activa o desactiva `disablesleep`. Devuelve true si el sistema quedó como se pidió.
-    @discardableResult
-    static func setSleepDisabled(_ disabled: Bool) -> Bool {
-        let ok = run(sudo, ["-n", pmset, "-a", "disablesleep", disabled ? "1" : "0"]) == 0
-        if ok { UserDefaults.standard.set(disabled, forKey: leftoverKey) }
-        return ok
-    }
-
-    /// Al arrancar: si una ejecución anterior de Ghost dejó la tapa desbloqueada, la restaura.
-    static func restoreIfLeftOver() {
-        guard UserDefaults.standard.bool(forKey: leftoverKey) else { return }
-        if setSleepDisabled(false) {
-            NSLog("Ghost: restaurado el reposo con tapa cerrada que quedó activo de una ejecución anterior")
-        } else {
-            NSLog("Ghost: no se pudo restaurar disablesleep 0 (¿se quitó la regla de sudoers?)")
-        }
-    }
-
-    /// Muestra el diálogo de administrador de macOS e instala la regla de sudoers.
-    /// Bloquea hasta que el usuario responde: llámalo fuera del hilo principal.
-    static func authorize() -> Result<Void, AuthorizationError> {
-        let user = NSUserName()
-        guard !user.isEmpty, user.allSatisfy({ $0.isLetter || $0.isNumber || "._-".contains($0) }) else {
-            return .failure(.message("Nombre de usuario no compatible: \(user)"))
-        }
-        // Sin comillas dobles ni barras invertidas: el script viaja como argumento a osascript.
-        let rule = "\(user) ALL=(root) NOPASSWD: \(pmset) -a disablesleep 0, \(pmset) -a disablesleep 1"
-        let script = [
-            "set -e",
-            "umask 077",
-            "tmp=$(/usr/bin/mktemp /private/tmp/ghost-sudoers.XXXXXX)",
-            "echo '# Ghost (github.com/josseed/ghost): Modo tapa cerrada sin contraseña. Lo quita uninstall.sh.' > $tmp",
-            "echo '\(rule)' >> $tmp",
-            "/usr/sbin/visudo -cf $tmp > /dev/null",
-            "/usr/sbin/chown root:wheel $tmp",
-            "/bin/chmod 0440 $tmp",
-            "/bin/mkdir -p /private/etc/sudoers.d",
-            "/bin/mv -f $tmp /private\(sudoersPath)"
-        ].joined(separator: "; ")
-
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = [
-            "-e", "on run argv",
-            "-e", "do shell script (item 1 of argv) with prompt \"Ghost necesita permiso una sola vez para mantener el Mac despierto con la tapa cerrada.\" with administrator privileges",
-            "-e", "end run",
-            script
-        ]
-        let errorPipe = Pipe()
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = errorPipe
         do {
-            try process.run()
-        } catch {
-            return .failure(.message(error.localizedDescription))
-        }
-        process.waitUntilExit()
-        if process.terminationStatus == 0, isAuthorized { return .success(()) }
-
-        let stderr = String(data: errorPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        if stderr.contains("-128") { return .failure(.cancelled) }
-        return .failure(.message(stderr.trimmingCharacters(in: .whitespacesAndNewlines)))
+            if service.status == .notRegistered { try service.register() }
+            if service.status == .requiresApproval {
+                SMAppService.openSystemSettingsLoginItems()
+                return "Autoriza el servicio de Ghost en Ítems de inicio y vuelve a activar la opción."
+            }
+            guard service.status == .enabled else { return "No se pudo iniciar el servicio de Ghost." }
+            return nil
+        } catch { return "No se pudo registrar el servicio: \(error.localizedDescription)" }
     }
 
-    enum AuthorizationError: Error {
-        case cancelled
-        case message(String)
+    // Única operación heredada. Nunca crea permisos ni activa el modo antiguo.
+    static func restoreLegacy() -> Bool {
+        let key = "lidSleepDisabledByGhost"
+        guard UserDefaults.standard.bool(forKey: key) else { return true }
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
+        task.arguments = ["-n", "/usr/bin/pmset", "-a", "disablesleep", "0"]
+        task.standardInput = FileHandle.nullDevice
+        guard (try? task.run()) != nil else { return false }
+        task.waitUntilExit()
+        guard task.terminationStatus == 0 else { return false }
+        UserDefaults.standard.removeObject(forKey: key)
+        return true
     }
 
-    // MARK: Procesos
-
-    @discardableResult
-    private static func run(_ path: String, _ arguments: [String]) -> Int32 {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: path)
-        process.arguments = arguments
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        do {
-            try process.run()
-        } catch {
-            return -1
-        }
-        process.waitUntilExit()
-        return process.terminationStatus
+    func disconnect() {
+        pending = nil
+        timeout?.cancel()
+        connection?.invalidate()
+        connection = nil
     }
 
-    private static func capture(_ path: String, _ arguments: [String]) -> String {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: path)
-        process.arguments = arguments
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        do {
-            try process.run()
-        } catch {
-            return ""
+    enum Operation: Equatable { case acquire, release, migrate }
+
+    func update(_ operation: Operation, completion: @escaping @MainActor (Bool) -> Void) {
+        guard pending == nil else { return }
+        let id = UUID()
+        pending = id
+        let finish: @MainActor (Bool) -> Void = { [weak self] ok in
+            guard let self, self.pending == id else { return }
+            self.pending = nil
+            self.timeout?.cancel()
+            if !ok || operation != .acquire { self.disconnect() }
+            completion(ok)
         }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        return String(data: data, encoding: .utf8) ?? ""
+        if connection == nil {
+            let link = NSXPCConnection(machServiceName: LidIdentity.label, options: .privileged)
+            link.setCodeSigningRequirement(LidIdentity.server)
+            link.remoteObjectInterface = NSXPCInterface(with: LidRPC.self)
+            link.resume()
+            connection = link
+        }
+        timeout = Task {
+            do { try await Task.sleep(nanoseconds: 8_000_000_000) } catch { return }
+            finish(false)
+        }
+        let proxy = connection?.remoteObjectProxyWithErrorHandler { _ in
+            Task { @MainActor in finish(false) }
+        } as? LidRPC
+        let reply: (Bool) -> Void = { ok in Task { @MainActor in finish(ok) } }
+        switch operation {
+        case .migrate: proxy?.migrateLegacy(reply: reply)
+        case .acquire, .release: proxy?.request(operation == .acquire, reply: reply)
+        }
     }
 }

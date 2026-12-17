@@ -41,9 +41,11 @@ step() { printf '\n▸ %s\n' "$*"; }
 # 1. Binario universal: una compilación por arquitectura y lipo (no requiere Xcode completo).
 step "Compilando Ghost $VERSION (arm64 + x86_64)"
 bins=()
+helpers=()
 for arch in arm64 x86_64; do
   swift build -c release --package-path "$ROOT" --arch "$arch" >&2
   bin_dir="$(swift build -c release --package-path "$ROOT" --arch "$arch" --show-bin-path)"
+  helpers+=("$bin_dir/GhostLidService")
   bins+=("$bin_dir/Ghost")
 done
 # Sparkle.framework de los artefactos de SwiftPM ya es universal: sirve el de cualquier arquitectura.
@@ -55,6 +57,9 @@ step "Empaquetando Ghost.app"
 rm -rf "$APP" "$DMG" "$DMG.sha256"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 lipo -create "${bins[@]}" -output "$APP/Contents/MacOS/Ghost"
+mkdir -p "$APP/Contents/Library/LaunchDaemons"
+cp "$ROOT/Assets/com.kutamma.ghost.lid.plist" "$APP/Contents/Library/LaunchDaemons/"
+lipo -create "${helpers[@]}" -output "$APP/Contents/MacOS/GhostLidService"
 # Sparkle (actualizaciones). Sus servicios XPC son solo para apps con sandbox; Ghost no lo usa.
 SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
 ditto "$SPARKLE_SRC" "$SPARKLE"
@@ -98,6 +103,7 @@ fi
 "${SIGN[@]}" "$SPARKLE/Versions/B/Autoupdate"
 "${SIGN[@]}" "$SPARKLE/Versions/B/Updater.app"
 "${SIGN[@]}" "$SPARKLE"
+"${SIGN[@]}" --identifier com.kutamma.ghost.lid "$APP/Contents/MacOS/GhostLidService"
 "${SIGN[@]}" "$APP"
 codesign --verify --strict --deep "$APP"
 

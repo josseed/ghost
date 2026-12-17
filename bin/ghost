@@ -5,10 +5,10 @@
 
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.3.0"
 BUNDLE_ID="com.kutamma.ghost"
 STATUS_FILE="$HOME/Library/Application Support/Ghost/status"
-PROC_PATTERN="Ghost.app/Contents/MacOS/Ghost"
+PROC_PATTERN="Ghost.app/Contents/MacOS/Ghost([[:space:]]|$)"
 
 usage() {
   cat <<'EOF'
@@ -22,7 +22,7 @@ Uso:
   ghost curtain         Modo Ghost con cortina negra (ideal para VNC / Compartir Pantalla)
   ghost wake            Encender la pantalla y salir del Modo Ghost
   ghost sonambulo on|off  Modo Sonámbulo: mantener también la pantalla encendida
-  ghost lid on|off      Seguir despierto también con la tapa cerrada (pide contraseña la 1.ª vez)
+  ghost lid on|off      Seguir despierto también con la tapa cerrada (requiere aprobar el servicio)
   ghost status [--json] Ver el estado actual
   ghost login on|off    Abrir Ghost al iniciar sesión (sí/no)
   ghost settings        Abrir la ventana de ajustes
@@ -31,7 +31,8 @@ Uso:
   ghost version         Mostrar la versión
 
 Ejemplos:
-  ghost on 2h && ghost sleep     # 2 horas despierto con la pantalla apagada
+  ghost on 2h                    # Confirma en Ghost antes del siguiente comando
+  ghost sleep
   ghost status --json
 EOF
 }
@@ -50,6 +51,7 @@ wait_until_running() {
 }
 
 send() {
+  [ "$1" = settings ] || echo "Confirma la solicitud en Ghost. El estado puede tardar en actualizarse." >&2
   local was_running=1
   is_running || was_running=0
   if ! open -g "ghost://$1" 2>/dev/null; then
@@ -246,11 +248,6 @@ case "$command" in
     case "${1:-}" in
       on)
         send "lid-on"
-        # La primera vez macOS muestra un diálogo de contraseña: se espera hasta 60 s.
-        for _ in $(seq 1 120); do
-          grep -q '^lid=1$' "$STATUS_FILE" 2>/dev/null && break
-          sleep 0.5
-        done
         print_status
         ;;
       off) send "lid-off"; print_status ;;
@@ -259,14 +256,14 @@ case "$command" in
     ;;
   login)
     case "${1:-}" in
-      on) send "login-on"; echo "✔ Ghost se abrirá al iniciar sesión." ;;
-      off) send "login-off"; echo "✔ Ghost ya no se abrirá al iniciar sesión." ;;
+      on) send "login-on" ;;
+      off) send "login-off" ;;
       *) echo "Uso: ghost login on|off" >&2; exit 2 ;;
     esac
     ;;
   settings|preferences) send "settings" ;;
   launch|open) open -g -b "$BUNDLE_ID" && wait_until_running && echo "✔ Ghost está en ejecución." ;;
-  quit) if is_running; then open -g "ghost://quit"; echo "✔ Ghost cerrado."; else echo "Ghost no estaba en ejecución."; fi ;;
+  quit) if is_running; then send "quit"; else echo "Ghost no estaba en ejecución."; fi ;;
   version|--version|-v) echo "ghost $VERSION" ;;
   help|--help|-h) usage ;;
   *) usage >&2; exit 2 ;;

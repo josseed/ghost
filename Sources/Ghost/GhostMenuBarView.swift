@@ -286,7 +286,7 @@ struct GhostMenuBarView: View {
                 Text("Funcionar con la tapa cerrada")
                     .font(.system(size: 13, weight: .medium))
                 Text(controller.lidAuthorizing
-                     ? "Esperando tu contraseña (solo la primera vez)…"
+                     ? "Verificando el servicio de energía…"
                      : "Sobre una mesa, no en una mochila. Se desactiva al apagar Ghost")
                     .font(.caption2)
                     .foregroundStyle(.secondary)

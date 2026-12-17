@@ -65,9 +65,11 @@ escribes ni lo que hay en tu pantalla, y no tiene publicidad ni recopila datos.
 
 **Lo que macOS puede pedirte:**
 
-- **Tu contraseña, una sola vez**, si activas «Funcionar con la tapa cerrada». macOS exige
-  permiso de administrador para que el Mac no se duerma al cerrar la tapa. Ghost solo pide
-  permiso para activar y desactivar eso, nada más.
+- **Aprobación de un servicio de energía** en Ítems de inicio si activas «Funcionar
+  con la tapa cerrada». Requiere la versión firmada. Si usabas una versión anterior,
+  puedes retirar el permiso antiguo en Ajustes sin activar este modo.
+- **Confirmación en Ghost** cuando una app, un enlace o un comando de Terminal
+  solicita cambios. Puedes cancelar sin aplicar la acción.
 - **Un aviso de «ítem de inicio de sesión»**, si activas «Abrir Ghost al iniciar sesión». Es
   el aviso normal de macOS. Lo puedes quitar en Ajustes del Sistema › General › Ítems de inicio.
 - **La ventana de actualización**, cuando hay una versión nueva. Se instala solo si tú lo
@@ -89,6 +91,9 @@ acceso a tus archivos.
 
 ## Ten en cuenta
 
+- Para bloquear la sesión al activar Ghost, habilita la opción en Ajustes. La cortina
+  negra sola no bloquea el Mac. [Detalles del bloqueo y la recuperación](SECURITY.md).
+
 - Si tienes activado «Solicitar contraseña al apagar la pantalla», verás la pantalla de
   bloqueo al volver. Tus descargas y procesos siguen funcionando igual.
 - Mientras escribes una contraseña, macOS bloquea los atajos de todas las apps, también el de
@@ -96,7 +101,9 @@ acceso a tus archivos.
 
 ## Desinstalar
 
-Cierra Ghost desde su panel y arrastra la app desde Aplicaciones a la Papelera.
+Desactiva la tapa cerrada. Si tienes un permiso antiguo, retíralo en Ajustes.
+Para retirar también el servicio y el inicio automático, ejecuta `./uninstall.sh`
+desde el repositorio y confirma en Ghost.
 
 ## Para quien quiera ir más allá
 

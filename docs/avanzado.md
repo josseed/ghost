@@ -2,6 +2,11 @@
 
 ## Comando `ghost` en la Terminal
 
+Los comandos y las URL que cambian el estado requieren confirmación en Ghost.
+El estado que imprime la Terminal puede preceder a tu respuesta. Compruébalo de
+nuevo con `ghost status`. Las automatizaciones que cambian el estado requieren
+interacción. La lectura del estado no necesita confirmación.
+
 La app trae el comando dentro. Para usarlo como `ghost`, enlázalo una vez:
 
 ```bash
@@ -26,7 +31,7 @@ ghost settings        # abrir ajustes
 ghost quit            # cerrar Ghost
 ```
 
-Ejemplo: `ghost on 3h && ghost sleep` antes de irte a comer con una descarga en curso.
+Ejecuta `ghost on 3h`, confirma en Ghost y luego ejecuta `ghost sleep` y confirma de nuevo.
 
 ## URLs `ghost://` (Atajos, Raycast, Alfred, Stream Deck)
 
@@ -57,11 +62,10 @@ pmset -g assertions | grep Ghost
 
 Si Ghost se cierra o falla, macOS libera las aserciones automáticamente.
 
-**Tapa cerrada:** usa `pmset -a disablesleep`, que exige permiso de administrador. La primera
-vez Ghost instala `/etc/sudoers.d/ghost`, una regla que permite a tu usuario ejecutar sin
-contraseña **solo** `/usr/bin/pmset -a disablesleep 1` y `/usr/bin/pmset -a disablesleep 0`.
-Ghost lo desactiva al salir, al terminar el temporizador y con batería baja. Si desinstalas
-Ghost y quieres quitar la regla: `sudo rm /etc/sudoers.d/ghost`.
+**Tapa cerrada.** La versión firmada utiliza un servicio de macOS. Apruébalo en
+Ítems de inicio y vuelve a activar el modo. Si actualizas desde una versión anterior,
+usa «Retirar el permiso antiguo de tapa cerrada» en Ajustes. Consulta los
+[detalles del servicio, la recuperación y la migración](../SECURITY.md).
 
 **Atajo global:** `RegisterEventHotKey` (Carbon), la API de Spotlight y Raycast; no puede leer
 otras teclas. **Activadores:** `NSWorkspace` (apps abiertas), `host_statistics` (CPU) y

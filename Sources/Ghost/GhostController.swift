@@ -1,3 +1,4 @@
+import GhostSecurity
 import AppKit
 import Combine
 
@@ -71,6 +72,7 @@ final class GhostController: ObservableObject {
     private var statusWriteScheduled = false
     private var lastWrittenStatus = ""
     /// Lo que Ghost aplicó realmente con `pmset disablesleep`.
+    private let lid = GhostLidManager()
     private var lidApplied = false
     private var started = false
 
@@ -83,7 +85,11 @@ final class GhostController: ObservableObject {
         started = true
 
         // Si una ejecución anterior se cerró con la tapa desbloqueada, se restaura ya.
-        GhostLidManager.restoreIfLeftOver()
+        if !GhostLidManager.restoreLegacy() {
+            notice = "No se pudo restaurar el reposo heredado. Revisa los ajustes de energía."
+        } else if FileManager.default.fileExists(atPath: LidIdentity.legacy) {
+            notice = "Hay un permiso antiguo de Ghost. Puedes retirarlo en Ajustes."
+        }
 
         hotkeys.onPressed = { [weak self] in
             self?.handleHotkey()
@@ -147,7 +153,7 @@ final class GhostController: ObservableObject {
         monitorTimer?.invalidate()
         curtain.hide()
         hotkeys.unregister()
-        if lidApplied, GhostLidManager.setSleepDisabled(false) { lidApplied = false }
+        lid.disconnect()
         power.releaseAll()
         try? FileManager.default.removeItem(at: Self.statusFileURL)
     }
@@ -245,6 +251,16 @@ final class GhostController: ObservableObject {
 
     // MARK: - Modo tapa cerrada
 
+    func migrateLegacyPermission() {
+        guard !lidModeActive, !lidApplied, !lidAuthorizing else { return }
+        if let error = GhostLidManager.authorize() { notice = error; return }
+        lidAuthorizing = true
+        lid.update(.migrate) { [weak self] ok in
+            self?.lidAuthorizing = false
+            self?.notice = ok ? "Permiso antiguo retirado." : "No se pudo retirar el permiso. Comprueba el reposo y revisa la regla antigua."
+        }
+    }
+
     /// Mantiene el Mac despierto también con la tapa cerrada (`pmset disablesleep`).
     /// La primera vez pide permiso de administrador con el diálogo de macOS.
     func setLidMode(_ on: Bool) {
@@ -259,30 +275,14 @@ final class GhostController: ObservableObject {
             notice = "Modo tapa cerrada no disponible: batería baja sin cargador."
             return
         }
-        guard GhostLidManager.isAuthorized else {
-            lidAuthorizing = true
-            Task.detached(priority: .userInitiated) {
-                let result = GhostLidManager.authorize()
-                await MainActor.run { [weak self] in
-                    guard let self else { return }
-                    self.lidAuthorizing = false
-                    switch result {
-                    case .success:
-                        self.setLidMode(true)
-                    case .failure(.cancelled):
-                        self.notice = "Modo tapa cerrada cancelado: hace falta tu contraseña una vez."
-                    case .failure(.message(let text)):
-                        NSLog("Ghost: no se pudo autorizar el Modo tapa cerrada: %@", text)
-                        self.notice = "No se pudo autorizar el Modo tapa cerrada. Detalles en Console.app (proceso Ghost)."
-                    }
-                }
-            }
+        if let problem = GhostLidManager.authorize() {
+            notice = problem
             return
         }
         if !manualAwake { enable(.indefinite) }
         guard manualAwake else { return }
         lidModeActive = true
-        notice = "Puedes cerrar la tapa: el Mac seguirá despierto. No lo guardes en una mochila o funda."
+        notice = nil
         reconcile()
     }
 
@@ -299,7 +299,7 @@ final class GhostController: ObservableObject {
         if curtain.isVisible { curtain.hide() }
         ghostModeActive = false
         disable()
-        notice = "Temporizador terminado: el Mac vuelve a su reposo normal."
+        notice = isAwake ? "Temporizador terminado. Un activador sigue manteniendo el Mac despierto." : "Temporizador terminado."
     }
 
     // MARK: - Modo Ghost
@@ -322,14 +322,18 @@ final class GhostController: ObservableObject {
 
     /// Mantiene el sistema despierto y apaga la pantalla (o muestra la cortina negra).
     func enterGhostMode(forceCurtain: Bool = false) {
-        if !manualAwake {
-            enable(.indefinite)
-        }
+        refreshBattery()
         if batteryLockout {
             notice = "Modo Ghost no disponible: batería baja sin cargador."
             return
         }
 
+        if settings.lockOnGhost && !SessionLock.lock() {
+            notice = "No se pudo bloquear la sesión. Usa ⌃⌘Q para bloquear el Mac."
+            return
+        }
+        if !manualAwake { enable(.indefinite) }
+        guard manualAwake else { return }
         ghostModeActive = true
         reconcile() // suelta la aserción de pantalla del Modo Sonámbulo antes de apagarla
         onRequestClosePopover?()
@@ -510,15 +514,20 @@ final class GhostController: ObservableObject {
     }
 
     private func applyLidMode(_ wanted: Bool) {
-        guard wanted != lidApplied else { return }
-        if GhostLidManager.setSleepDisabled(wanted) {
-            lidApplied = wanted
-        } else if wanted {
-            lidModeActive = false
-            notice = "No se pudo activar el Modo tapa cerrada. Vuelve a intentarlo para autorizarlo."
-        } else {
-            // Se reintenta en el próximo ciclo (cada 5 s).
-            notice = "No se pudo restaurar el reposo con la tapa cerrada. En Terminal: sudo pmset -a disablesleep 0"
+        guard !lidAuthorizing, wanted || lidApplied else { return }
+        lidAuthorizing = wanted != lidApplied
+        lid.update(wanted ? .acquire : .release) { [weak self] ok in
+            guard let self else { return }
+            self.lidAuthorizing = false
+            self.lidApplied = ok && wanted
+            if !ok {
+                self.lidModeActive = false
+                self.notice = "No se pudo confirmar el cambio de reposo. Comprueba el servicio de Ghost y el estado de energía antes de cerrar la tapa."
+            }
+            self.scheduleStatusWrite()
+            if ok && wanted != (self.lidModeActive && self.manualAwake && !self.batteryLockout) {
+                self.reconcile()
+            }
         }
     }
 
@@ -554,7 +563,7 @@ final class GhostController: ObservableObject {
                 // (un valor enorme o "inf" desbordaría y cerraría la app).
                 let isHours = value("minutes") == nil
                 guard let number = Double(raw), number.isFinite, number > 0 else {
-                    NSLog("Ghost: duración no válida en %@", url.absoluteString)
+                    NSLog("Ghost: duración no válida")
                     return true
                 }
                 let minutes = min(isHours ? number * 60 : number, Double(Self.maxSessionMinutes))
@@ -637,8 +646,7 @@ final class GhostController: ObservableObject {
 
         let url = Self.statusFileURL
         do {
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try content.write(to: url, atomically: true, encoding: .utf8)
+            try PrivateStatus.write(content, to: url)
             lastWrittenStatus = content
         } catch {
             NSLog("Ghost: no se pudo escribir el estado: %@", error.localizedDescription)

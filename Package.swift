@@ -19,9 +19,12 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1")
     ],
     targets: [
+        .target(name: "GhostSecurity"),
+        .executableTarget(name: "GhostLidService", dependencies: ["GhostSecurity"]),
+        .testTarget(name: "GhostSecurityTests", dependencies: ["GhostSecurity"]),
         .executableTarget(
             name: "Ghost",
-            dependencies: [.product(name: "Sparkle", package: "Sparkle")],
+            dependencies: ["GhostSecurity", .product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Ghost",
             // SwiftPM no admite Info.plist como recurso: install.sh lo copia a Ghost.app/Contents.
             exclude: ["Resources/Info.plist"],

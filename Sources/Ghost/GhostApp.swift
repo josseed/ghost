@@ -1,3 +1,4 @@
+import GhostSecurity
 import AppKit
 import Combine
 import ServiceManagement
@@ -86,8 +87,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: URL scheme ghost://
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        urls.forEach(handle)
+        guard !confirming, urls.count == 1, let url = urls.first else { return }
+        switch ExternalAction.parse(url) {
+        case .reject: return
+        case .view: break
+        case .confirm(let action):
+            confirming = true
+            defer { confirming = false }
+            let alert = NSAlert()
+            alert.messageText = "¿Permitir esta solicitud externa?"
+            alert.informativeText = action + ". Si no solicitaste esta acción, cancela."
+            alert.addButton(withTitle: "Cancelar")
+            alert.addButton(withTitle: "Permitir")
+            if controller.curtainVisible {
+                alert.window.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1)
+            }
+            NSApp.activate()
+            guard alert.runModal() == .alertSecondButtonReturn else { return }
+        }
+        handle(url)
     }
+
+    private var confirming = false
 
     private func handle(_ url: URL) {
         guard url.scheme?.lowercased() == "ghost" else { return }
@@ -103,11 +124,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "quit":
             NSApp.terminate(nil)
         case "prepare-uninstall":
-            _ = LoginItem.set(false)
+            guard !controller.lidModeActive, !controller.lidAuthorizing,
+                  !FileManager.default.fileExists(atPath: LidIdentity.marker) else {
+                controller.notice = "Desactiva el modo tapa cerrada y vuelve a desinstalar Ghost."
+                showPopover()
+                return
+            }
+            let service = GhostLidManager.service
+            if service.status == .enabled || service.status == .requiresApproval {
+                do { try service.unregister() } catch {
+                    controller.notice = "No se pudo retirar el servicio de energía."
+                    showPopover()
+                    return
+                }
+            }
+            if LoginItem.isEnabled, let error = LoginItem.set(false) {
+                controller.notice = error
+                showPopover()
+                return
+            }
             NSApp.terminate(nil)
         default:
             if !controller.handle(url: url) {
-                NSLog("Ghost: URL no reconocida: %@", url.absoluteString)
+                NSLog("Ghost: comando no reconocido")
             }
         }
     }

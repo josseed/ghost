@@ -24,7 +24,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIST_DIR="$ROOT/dist"
 STAGED_APP="$DIST_DIR/$APP_NAME.app"
 BUILD_LOG="$DIST_DIR/build.log"
-PROC_PATTERN="$APP_NAME.app/Contents/MacOS/$APP_NAME"
+PROC_PATTERN="$APP_NAME.app/Contents/MacOS/$APP_NAME([[:space:]]|$)"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 PATH_MARKER_BEGIN="# >>> ghost cli >>>"
 PATH_MARKER_END="# <<< ghost cli <<<"
@@ -178,15 +178,20 @@ fi
 # 4. Instalación
 # ---------------------------------------------------------------------------
 step "Instalando en $INSTALL_DIR"
+warn "La versión local sin firma Developer ID no admite el modo tapa cerrada."
+if [ -e /private/var/db/com.kutamma.ghost.lid.active ]; then
+  die 14 "Desactiva el modo tapa cerrada antes de continuar."
+fi
 
 if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
   info "Cerrando la instancia de Ghost en ejecución…"
   open -g "ghost://quit" >/dev/null 2>&1 || true
-  for _ in $(seq 1 20); do
+  info "Confirma el cierre en Ghost para continuar."
+  for _ in $(seq 1 240); do
     pgrep -f "$PROC_PATTERN" >/dev/null 2>&1 || break
     sleep 0.25
   done
-  pkill -f "$PROC_PATTERN" >/dev/null 2>&1 || true
+  if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then die 14 "Ghost sigue abierto. Instalación cancelada."; fi
 fi
 
 if [ "$INSTALL_DIR" = "/Applications" ] && [ ! -w "/Applications" ]; then
